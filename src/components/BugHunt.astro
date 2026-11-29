@@ -180,8 +180,13 @@ const total = Object.keys(profile.bugs).length;
     color: var(--mute);
   }
 
+  /* The base reset sets margin: 0 on everything; a modal <dialog> needs
+     margin: auto to sit in the middle of the screen (BUG-001). */
   .done {
+    margin: auto;
     max-width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
     padding: 34px;
     border: 1px solid var(--g);
     border-radius: 24px;

@@ -61,6 +61,42 @@ test.describe("Bug hunt", () => {
     await expect(dialog(page)).toBeHidden();
   });
 
+  test("the finish dialog is centred on the screen, with overlay and confetti (BUG-001)", async ({
+    page,
+  }) => {
+    await squashAll(page);
+    await expect(dialog(page)).toBeVisible();
+    await expect(page.locator(".conf").first()).toBeAttached();
+    // The backdrop overlay is painted (not transparent).
+    const backdrop = await dialog(page).evaluate(
+      (el) => getComputedStyle(el, "::backdrop").backgroundColor,
+    );
+    expect(backdrop).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/);
+
+    const centred = async () => {
+      // Wait for the opacity fade-in to finish so the box is final.
+      await expect
+        .poll(() => dialog(page).evaluate((el) => getComputedStyle(el).opacity))
+        .toBe("1");
+      const box = (await dialog(page).boundingBox())!;
+      const { width, height } = page.viewportSize()!;
+      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
+      expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(2);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+    };
+    await centred();
+    // Still centred after the screen size changes (phone, tablet, desktop).
+    for (const size of [
+      { width: 360, height: 640 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(size);
+      await centred();
+    }
+  });
+
   test("Keep browsing closes the dialog", async ({ page }) => {
     await squashAll(page);
     await dialog(page).getByRole("button", { name: "Keep browsing" }).click();
