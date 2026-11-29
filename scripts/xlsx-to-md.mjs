@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /**
- * Turns docs/qa/Final_Test_case_report.xlsx into docs/qa/test-cases.md so the
- * test cases can be read on GitHub. Run with: npm run qa:docs
+ * Builds docs/qa/test-cases.md from the two Excel reports so they can be read
+ * on GitHub. Run with: npm run qa:docs
  *
- * No dependencies: an .xlsx file is a zip of XML files, read here with
- * node:zlib. Only the first worksheet is used. The header row is the first row
- * with a "Status" cell (a title row above it is skipped). The Markdown table
- * has the columns from Test Case ID up to and including Status, in sheet order.
+ * - Final_Test_case_report.xlsx: header row has "Test Case ID" and "Status";
+ *   the table shows the columns from Test Case ID up to and including Status.
+ * - Final_Bug_report.xlsx: header row has "Bug ID", "Found in test", "Status",
+ *   "Fixed in Commit", "Retest Date" and "Retest Result". Used for the
+ *   "Failed tests – fix and retest" and "Final result after retest" tables.
+ *
+ * Read only: the .xlsx files are never written. No dependencies: an .xlsx file
+ * is a zip of XML files, read here with node:zlib (first worksheet only).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,8 +18,8 @@ import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const XLSX_NAME = "Final_Test_case_report.xlsx";
-const SOURCE = join(root, "docs/qa", XLSX_NAME);
+const TEST_XLSX = "Final_Test_case_report.xlsx";
+const BUG_XLSX = "Final_Bug_report.xlsx";
 const TARGET = join(root, "docs/qa/test-cases.md");
 
 // ---------- zip ----------
@@ -135,52 +139,122 @@ const cell = (s) =>
 
 const tableRow = (cells) => `| ${cells.join(" | ")} |`;
 
-function toMarkdown(rows) {
-  const headerAt = rows.findIndex((r) =>
-    r.some((v) => v.trim().toLowerCase() === "status"),
-  );
-  if (headerAt < 0) throw new Error('No header row with a "Status" column');
-  const headerRow = rows[headerAt];
-  // Columns from the first one up to and including "Status".
-  const statusCol = headerRow.findIndex(
-    (h) => h.trim().toLowerCase() === "status",
-  );
-  const columns = headerRow.slice(0, statusCol + 1).map((h) => h.trim());
+const REPO = "https://github.com/hasardulmi/dulmi-portfolio";
+const PENDING = "Pending";
 
-  // Data rows: skip rows where every cell is empty.
+const norm = (s) =>
+  String(s ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+/**
+ * Finds the header row (the first row that has every one of `required`) and
+ * returns the data rows below it as objects keyed by header name.
+ */
+function table(rows, required, label) {
+  const headerAt = rows.findIndex((r) =>
+    required.every((name) => r.some((v) => norm(v) === norm(name))),
+  );
+  if (headerAt < 0) {
+    throw new Error(`${label}: no header row with ${required.join(", ")}`);
+  }
+  const header = rows[headerAt].map((h) => h.trim());
   const data = rows
     .slice(headerAt + 1)
-    .map((r) => columns.map((_, i) => r[i] ?? ""))
-    .filter((r) => r.some((v) => v.trim()));
+    .filter((r) => r.some((v) => String(v).trim()))
+    .map((r) =>
+      Object.fromEntries(header.map((h, i) => [norm(h), (r[i] ?? "").trim()])),
+    );
+  return { header, data };
+}
+
+/** Excel stores dates as day numbers; show them as YYYY-MM-DD. */
+function dateText(v) {
+  if (/^\d+(\.\d+)?$/.test(v) && Number(v) > 20000 && Number(v) < 80000) {
+    const d = new Date(Math.round((Number(v) - 25569) * 86400000));
+    return d.toISOString().slice(0, 10);
+  }
+  return v;
+}
+
+const orPending = (v) => (String(v ?? "").trim() ? cell(v) : PENDING);
+
+function commitLink(v) {
+  const id = String(v ?? "").trim();
+  if (!id) return PENDING;
+  if (/^[0-9a-f]{7,40}$/i.test(id)) return `[${id}](${REPO}/commit/${id})`;
+  return cell(id);
+}
+
+const bugLink = (id) =>
+  id ? `[${cell(id)}](bug-reports.md#${id.toLowerCase()})` : PENDING;
+
+function toMarkdown(testRows, bugRows) {
+  // ----- test cases: columns from Test Case ID up to and including Status -----
+  const tests = table(testRows, ["Test Case ID", "Status"], TEST_XLSX);
+  const statusAt = tests.header.findIndex((h) => norm(h) === "status");
+  const columns = tests.header.slice(0, statusAt + 1);
+  const keys = columns.map(norm);
 
   const counts = { Pass: 0, Fail: 0, "Not Executed": 0 };
   const other = new Map();
-  for (const r of data) {
-    const s = r[statusCol].trim().toLowerCase().replace(/\s+/g, " ");
+  for (const t of tests.data) {
+    const s = norm(t.status);
     if (s === "pass" || s === "passed") counts.Pass++;
     else if (s === "fail" || s === "failed") counts.Fail++;
     else if (s === "" || s === "not executed" || s === "not run")
       counts["Not Executed"]++;
-    else
-      other.set(r[statusCol].trim(), (other.get(r[statusCol].trim()) ?? 0) + 1);
+    else other.set(t.status, (other.get(t.status) ?? 0) + 1);
   }
+
+  // ----- bugs: which bug was found by which failed test -----
+  const bugs = table(
+    bugRows,
+    ["Bug ID", "Found in test", "Retest Result"],
+    BUG_XLSX,
+  ).data.filter((b) => b["bug id"]);
+  const failed = tests.data.filter((t) => /^fail(ed)?$/.test(norm(t.status)));
+  const retestRows = failed.flatMap((t) => {
+    const id = t["test case id"];
+    const found = bugs.filter((b) =>
+      b["found in test"].split(/[\s,;/]+/).some((x) => norm(x) === norm(id)),
+    );
+    return found.length ? found.map((b) => ({ id, bug: b })) : [{ id }];
+  });
+
+  // A failed test counts as Pass only when every linked retest is "Pass".
+  const fixed = failed.filter((t) => {
+    const rs = retestRows.filter((r) => r.id === t["test case id"]);
+    return (
+      rs.length > 0 &&
+      rs.every((r) => r.bug && norm(r.bug["retest result"]) === "pass")
+    );
+  }).length;
+  const finalPass = counts.Pass + fixed;
+  const finalFail = counts.Fail - fixed;
 
   const lines = [
     "# Test Cases: Dulmi Hettiarachchi Portfolio Website",
     "",
-    `<!-- Generated from ${XLSX_NAME} by scripts/xlsx-to-md.mjs. Do not edit by hand: update the .xlsx file and run "npm run qa:docs". -->`,
+    `<!-- Generated from ${TEST_XLSX} and ${BUG_XLSX} by scripts/xlsx-to-md.mjs. Do not edit by hand: update the .xlsx files and run "npm run qa:docs". -->`,
     "",
     "| Item | Details |",
     "|---|---|",
     "| Live site | https://dulmi-portfolio.vercel.app |",
-    `| Excel version | [Download ${XLSX_NAME}](${XLSX_NAME}) |`,
+    `| Excel version | [Download ${TEST_XLSX}](${TEST_XLSX}) |`,
     "| Bug reports | [bug-reports.md](bug-reports.md) |",
     "",
-    "## Summary",
+    "## Summary – First run",
     "",
     "| Total | Pass | Fail | Not Executed |",
     "|---|---|---|---|",
-    tableRow([data.length, counts.Pass, counts.Fail, counts["Not Executed"]]),
+    tableRow([
+      tests.data.length,
+      counts.Pass,
+      counts.Fail,
+      counts["Not Executed"],
+    ]),
     "",
   ];
   if (other.size) {
@@ -190,17 +264,46 @@ function toMarkdown(rows) {
     );
   }
   lines.push(
+    "## Failed tests – fix and retest",
+    "",
+    "| Test case | Bug | Fixed in commit | Retest date | Retest result |",
+    "|---|---|---|---|---|",
+    ...retestRows.map(({ id, bug }) =>
+      tableRow([
+        cell(id),
+        bugLink(bug?.["bug id"]),
+        commitLink(bug?.["fixed in commit"]),
+        orPending(dateText(bug?.["retest date"] ?? "")),
+        orPending(bug?.["retest result"]),
+      ]),
+    ),
+    "",
+    "## Final result after retest",
+    "",
+    "| Total | Pass | Fail |",
+    "|---|---|---|",
+    tableRow([tests.data.length, finalPass, finalFail]),
+    "",
+  );
+  if (counts["Not Executed"]) {
+    lines.push(
+      `${counts["Not Executed"]} test case(s) were not executed and are not counted as Pass or Fail.`,
+      "",
+    );
+  }
+  lines.push(
     "## Test cases",
     "",
     tableRow(columns.map(cell)),
     tableRow(columns.map(() => "---")),
-    ...data.map((r) => tableRow(r.map(cell))),
+    ...tests.data.map((t) => tableRow(keys.map((k) => cell(t[k])))),
     "",
   );
   return lines.join("\n");
 }
 
-const rows = readRows(unzip(readFileSync(SOURCE)));
-const md = toMarkdown(rows);
+const read = (name) =>
+  readRows(unzip(readFileSync(join(root, "docs/qa", name))));
+const md = toMarkdown(read(TEST_XLSX), read(BUG_XLSX));
 writeFileSync(TARGET, md);
 console.log(`Wrote ${TARGET}.`);

@@ -1,6 +1,6 @@
 # Test Cases: Dulmi Hettiarachchi Portfolio Website
 
-<!-- Generated from Final_Test_case_report.xlsx by scripts/xlsx-to-md.mjs. Do not edit by hand: update the .xlsx file and run "npm run qa:docs". -->
+<!-- Generated from Final_Test_case_report.xlsx and Final_Bug_report.xlsx by scripts/xlsx-to-md.mjs. Do not edit by hand: update the .xlsx files and run "npm run qa:docs". -->
 
 | Item | Details |
 |---|---|
@@ -8,11 +8,25 @@
 | Excel version | [Download Final_Test_case_report.xlsx](Final_Test_case_report.xlsx) |
 | Bug reports | [bug-reports.md](bug-reports.md) |
 
-## Summary
+## Summary – First run
 
 | Total | Pass | Fail | Not Executed |
 |---|---|---|---|
 | 162 | 159 | 3 | 0 |
+
+## Failed tests – fix and retest
+
+| Test case | Bug | Fixed in commit | Retest date | Retest result |
+|---|---|---|---|---|
+| TC_013 | [BUG-002](bug-reports.md#bug-002) | Pending | 2026-11-29 | Pass |
+| TC_030 | [BUG-003](bug-reports.md#bug-003) | Pending | 2026-11-29 | Pass |
+| TC_161 | [BUG-001](bug-reports.md#bug-001) | Pending | 2026-11-29 | Pass |
+
+## Final result after retest
+
+| Total | Pass | Fail |
+|---|---|---|
+| 162 | 162 | 0 |
 
 ## Test cases
 
@@ -30,7 +44,7 @@
 | TC_010 | Navigate to the Contact section by using the contact me button | Verify that the site scrolls to the contact section | 1.The site open in chrome at 1280px. 2.The page is at the top | 1.Click the Contact me button | N/A | The page scrolls to the Contact section and the section heading is fully visible below the header | The site scrolls to the contact section as expected | Pass |
 | TC_011 | Switch between light mode and the dark mode | Verify that the theme toggle button switches the site from dark mode to light mode | 1. The site is open in Chrome at 1280px 2. The site is in dark mode | 1.Click the theme toggle button (sun icon) | N/A | The whole site changes from dark mode to light mode, all text is readable and the icon changes to a moon icon | Actual Result gets as expected result | Pass |
 | TC_012 | View the site header | Verify that the "DH" and "Dulmi" logo in the left-corner of the navigation bar | 1.The site open in chrome at 1280px. 2.The page is at the top | 1.Open the site 2.Look at the top-left corner of the site 3.scroll down the page | N/A | The green "DH" icon and the text "Dulmi" are displayed with correct spelling and stay visible while scrolling | The 'DH' green icon and the 'Dulmi' text visible correctly without spelling mistakes | Pass |
-| TC_013 | Hero section | Verify that the "Open to work" badge is displayed above the name | 1.The site open in chrome at 1280px. 2.The page is at the top | 1.Open the site 2.Look at the hero section | N/A | The badge is displayed above the name with a green dot and correct spelling | The badge displays as 'Open to QA roles . available now' | Fail |
+| TC_013 | Hero section | Verify that the "Open to work" badge is displayed above the name | 1.The site open in chrome at 1280px. 2.The page is at the top | 1.Open the site 2.Look at the hero section | N/A | The badge "Open to work" is displayed above the name with a green dot and correct spelling | The badge displays as 'Open to QA roles . available now' | Fail |
 | TC_014 | Hero section | Verify that the "Hello, I'm" line is displayed above the name | 1.The site open in chrome at 1280px. 2.The page is at the top | 1.Open the site 2.Look at the hero section | N/A | "Hello, I'm" is displayed in italic above the name | Hello, I'm' text is visible correctly | Pass |
 | TC_015 | Hero section | Verify that the full name "Dulmi Hettiarachchi" is displayed, with "Dulmi" in gold | 1.The site open in chrome at 1280px. 2.The page is at the top | 1.Open the site 2.Look at the hero section | N/A | The full name is displayed with correct spelling, "Dulmi" is gold and "Hettiarachchi" is white | The full name displays correctly with correct font colours | Pass |
 | TC_016 | Hero section | Verify that the role line shows "Junior QA Engineer" | 1.The site open in chrome at 1280px. 2.The page is at the top | 1.Open the site 2.Look at the hero section | N/A | The role line shows "Junior QA Engineer" with correct spelling | The role line displays correctly with correct spellings | Pass |
