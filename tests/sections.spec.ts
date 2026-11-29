@@ -177,6 +177,39 @@ test.describe("Hero", () => {
     }
   });
 
+  test("badge says Open to work with the green dot and style, in both themes (BUG-002)", async ({
+    page,
+  }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      const badge = page.locator("#top .open");
+      await expect(badge).toHaveText("Open to work");
+      await expect(page.locator("#top")).not.toContainText("Open to QA roles");
+      const s = await badge.evaluate((el) => {
+        const probe = document.createElement("div");
+        probe.style.cssText = "color: var(--g); background: var(--g2)";
+        document.body.append(probe);
+        const p = getComputedStyle(probe);
+        const dot = getComputedStyle(el.querySelector("i")!);
+        const out = {
+          color: getComputedStyle(el).color,
+          bg: getComputedStyle(el).backgroundColor,
+          dot: dot.backgroundColor,
+          dotSize: [dot.width, dot.height],
+          g: p.color,
+          g2: p.backgroundColor,
+        };
+        probe.remove();
+        return out;
+      });
+      expect(s.color).toBe(s.g);
+      expect(s.bg).toBe(s.g2);
+      expect(s.dot).toBe(s.g);
+      expect(s.dotSize).toEqual(["8px", "8px"]);
+    }
+  });
+
   test("scene, service cards, stats bar and tagline", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
