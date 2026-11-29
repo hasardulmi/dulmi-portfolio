@@ -34,7 +34,7 @@ test.describe("SEO", () => {
     ]) {
       await expect(meta(attr, name)).toHaveAttribute(
         "content",
-        `${SITE}/og-image.png`,
+        `${SITE}/og-image.png?v=2`,
       );
     }
     await expect(meta("property", "og:image:width")).toHaveAttribute(
