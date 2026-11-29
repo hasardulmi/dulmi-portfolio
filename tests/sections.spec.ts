@@ -134,6 +134,9 @@ test.describe("Hero", () => {
     await page.goto("/");
     const hero = section(page, "top");
     await expect(hero.locator(".open")).toHaveText(profile.hero.tag);
+    // BUG-002: the badge says exactly "Open to work" and keeps its green dot.
+    await expect(hero.locator(".open")).toHaveText("Open to work");
+    await expect(hero.locator(".open i")).toBeVisible();
     await expect(hero.locator("[data-type]")).toHaveText(
       profile.hero.typewriter[0],
     );
@@ -298,9 +301,9 @@ test.describe("Hero stats bar and About", () => {
     const about = section(page, "about");
     await expect(about.getByText(profile.about.lead)).toBeAttached();
     await expect(about.locator(".fact")).toHaveCount(6);
-    await expect(about.locator(".fact.on")).toContainText(
-      "Open to QA roles, available now",
-    );
+    // BUG-002: the Status card says "Open to work".
+    await expect(about.locator(".fact.on")).toContainText("Open to work");
+    await expect(about).not.toContainText("Open to QA roles");
   });
 });
 

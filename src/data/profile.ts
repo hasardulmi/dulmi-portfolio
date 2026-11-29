@@ -148,7 +148,7 @@ export const profile = {
     "QA Engineer with 6 months of hands-on experience in manual and functional testing of web-based applications; BSc (Hons) Management and Information Technology undergraduate at the University of Kelaniya, final-year exams completed. Skilled in test case design, regression testing, defect tracking, RBAC validation and REST API testing with Postman. Strong understanding of STLC, bug life cycle and Agile collaboration, with a Java (OOP) foundation.",
 
   hero: {
-    tag: "Open to QA roles · available now",
+    tag: "Open to work",
     hello: "Hello, I'm",
     rolePrefix: "Junior QA Engineer",
     roleLabel:
@@ -201,7 +201,7 @@ export const profile = {
       {
         icon: "check",
         label: "Status",
-        value: "Open to QA roles, available now",
+        value: "Open to work",
         highlight: true,
       },
     ] satisfies Fact[],
