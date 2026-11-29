@@ -157,7 +157,7 @@ Download CV buttons link to `/Dulmi-Hettiarachchi-CV.pdf` and open in a new tab 
 **GitHub:** https://github.com/hasardulmi
 **Medium:** https://medium.com/@hasardulmi
 
-**Summary:** QA Engineer with 6 months of hands-on experience in manual and functional testing of web-based applications; BSc (Hons) Management and Information Technology undergraduate at the University of Kelaniya, final-year exams completed (2026). Skilled in test case design, regression testing, defect tracking, RBAC validation and REST API testing with Postman. Strong understanding of STLC, bug life cycle and Agile collaboration, with a Java (OOP) foundation. Open to QA roles and available now.
+**Summary:** QA Engineer with 6 months of hands-on experience in manual and functional testing of web-based applications; BSc (Hons) in Information Technology undergraduate at the University of Kelaniya, final-year exams completed (2026). Skilled in test case design, regression testing, defect tracking, RBAC validation and REST API testing with Postman. Strong understanding of STLC, bug life cycle and Agile collaboration, with a Java (OOP) foundation. Open to QA roles and available now.
 
 **Experience — Quality Assurance Engineer Intern, MobiOS Private Limited (Sep 2025 – Feb 2026)**
 - Manual and functional testing of multi-role web applications before release.
@@ -192,7 +192,7 @@ Download CV buttons link to `/Dulmi-Hettiarachchi-CV.pdf` and open in a new tab 
 - Soft skills: attention to detail, problem solving, self-learning, teamwork, time management.
 
 **Education**
-- BSc (Hons) Management and Information Technology, University of Kelaniya — IT specialisation (2023 – present). Final-year exams completed · 2026.
+- BSc (Hons) in Information Technology, University of Kelaniya (2023 – present). Final-year exams completed · 2026.
 - Diploma in English, Esoft Metro Campus (2021).
 - G.C.E. A/L, Biology stream, Tangalle Girls' School (2021). Z-score 1.299.
 - G.C.E. O/L, Debarawewa National College (2017). 9 A passes.

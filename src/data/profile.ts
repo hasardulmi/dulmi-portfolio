@@ -145,7 +145,7 @@ export const profile = {
   } satisfies Contact,
 
   summary:
-    "QA Engineer with 6 months of hands-on experience in manual and functional testing of web-based applications; BSc (Hons) Management and Information Technology undergraduate at the University of Kelaniya, final-year exams completed. Skilled in test case design, regression testing, defect tracking, RBAC validation and REST API testing with Postman. Strong understanding of STLC, bug life cycle and Agile collaboration, with a Java (OOP) foundation.",
+    "QA Engineer with 6 months of hands-on experience in manual and functional testing of web-based applications; BSc (Hons) in Information Technology undergraduate at the University of Kelaniya, final-year exams completed. Skilled in test case design, regression testing, defect tracking, RBAC validation and REST API testing with Postman. Strong understanding of STLC, bug life cycle and Agile collaboration, with a Java (OOP) foundation.",
 
   hero: {
     tag: "Open to work",
@@ -182,14 +182,14 @@ export const profile = {
     lead: "I'm a Quality Assurance Engineer from Sri Lanka with 6 months of hands-on experience testing web applications at MobiOS Private Limited.",
     paragraphs: [
       "I enjoy finding the places where software breaks before users do: a role that can see data it shouldn't, a workflow that skips a step, an API that accepts the wrong request. I design test cases, run regression before releases and write clear bug reports that developers can act on.",
-      "I've just completed my final-year exams for a BSc (Hons) in Management and Information Technology at the University of Kelaniya. Next, I want to grow into API and test automation, and I share what I learn on Medium.",
+      "I've just completed my final-year exams for a BSc (Hons) in Information Technology at the University of Kelaniya. Next, I want to grow into API and test automation, and I share what I learn on Medium.",
     ],
     facts: [
       { icon: "pin", label: "Based in", value: "Sri Lanka" },
       {
         icon: "cap",
         label: "Degree",
-        value: "BSc (Hons) MIT · final exams completed",
+        value: "BSc (Hons) IT · final exams completed",
       },
       {
         icon: "team",
@@ -491,9 +491,8 @@ export const profile = {
 
   education: [
     {
-      qualification: "BSc (Hons) in Management and Information Technology",
+      qualification: "BSc (Hons) in Information Technology",
       institution: "University of Kelaniya, Sri Lanka",
-      detail: "IT specialisation",
       dates: "2023 – Present",
       badge: "Final-year exams completed · 2026",
       current: true,

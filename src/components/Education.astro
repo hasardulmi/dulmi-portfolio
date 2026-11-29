@@ -1,7 +1,11 @@
 ---
-import { profile } from "../data/profile";
+import { profile, type Education } from "../data/profile";
 import Icon from "./Icon.astro";
 import BugButton from "./BugButton.astro";
+
+// Typed as the general shape so every optional field (detail, badge) stays
+// usable even when no entry happens to have it.
+const education: Education[] = profile.education;
 ---
 
 <section id="education" class="section alt" aria-labelledby="education-title">
@@ -25,7 +29,7 @@ import BugButton from "./BugButton.astro";
         <div class="tl" data-seen>
           <div class="fill" aria-hidden="true"></div>
           <ol>
-            {profile.education.map((e, i) => (
+            {education.map((e, i) => (
               <li
                 class:list={["ev card rv", { now: e.current }]}
                 style={`--d:${i * 0.1}s`}

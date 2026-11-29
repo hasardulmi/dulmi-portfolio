@@ -496,12 +496,30 @@ test.describe("Education, writing, contact", () => {
       " ",
     );
     expect(text).toContain(
-      "BSc (Hons) MIT · University of Kelaniya · final exams completed",
+      "BSc (Hons) IT · University of Kelaniya · final exams completed",
     );
     await expect(page.locator("footer abbr")).toHaveAttribute(
       "title",
-      "Management and Information Technology",
+      "Information Technology",
     );
+  });
+
+  test("degree is BSc (Hons) in Information Technology everywhere", async ({
+    page,
+  }) => {
+    await expect(section(page, "about").locator(".fact")).toContainText([
+      "BSc (Hons) IT · final exams completed",
+    ]);
+    await expect(section(page, "education")).toContainText(
+      "BSc (Hons) in Information Technology",
+    );
+    await expect(section(page, "education")).not.toContainText(
+      "IT specialisation",
+    );
+    // Old names nowhere in the page, including meta tags and JSON-LD.
+    const html = await page.content();
+    expect(html).not.toContain("Management and Information Technology");
+    expect(html).not.toMatch(/\bMIT\b/);
   });
 
   test("contact links", async ({ page }) => {
