@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import fs from "node:fs";
 import { profile } from "../src/data/profile";
 
 const { email, gmail } = profile.contact;
@@ -253,11 +254,11 @@ test("without JavaScript the email links are plain mailto: links", async ({
   await context.close();
 });
 
-test.describe("No email app hint (BUG-003)", () => {
-  const HINT =
-    "No email app was found on your device. Use 'Open in Gmail' or 'Copy email address' instead.";
-  const hint = (page: Page) =>
-    page.getByRole("status").filter({ hasText: HINT });
+test.describe("Email app note (BUG-003)", () => {
+  const NOTE =
+    "No email app opened? Your device may not have an email app. Use 'Open in Gmail' or 'Copy email address' instead.";
+  const note = (page: Page) =>
+    page.getByRole("status").filter({ hasText: NOTE });
 
   test.use({ reducedMotion: "reduce" });
 
@@ -269,68 +270,78 @@ test.describe("No email app hint (BUG-003)", () => {
     return button;
   }
 
+  test("no focus or blur check is used", async () => {
+    const src = fs.readFileSync("src/components/EmailMenu.astro", "utf8");
+    expect(src).not.toMatch(/["']blur["']|visibilitychange|hasFocus/);
+  });
+
   for (const where of ["hero", "contact"]) {
-    test(`${where}: shows the hint after about 2 seconds, next to the trigger`, async ({
+    test(`${where}: shows the note straight away, next to the trigger, every time`, async ({
       page,
     }) => {
       await page.goto("/");
       const button = await openEmailApp(page, where);
-      // Not straight away: the email app gets 2 seconds to take focus.
-      await page.waitForTimeout(1200);
-      await expect(hint(page)).toHaveCount(0);
-      await expect(hint(page)).toBeVisible({ timeout: 2000 });
-      await expect(hint(page)).toHaveText(HINT);
-      await expect(hint(page)).toBeInViewport({ ratio: 1 });
+      // Shown at once, whatever happens to focus (Windows "choose an app" popup).
+      await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+      await expect(note(page)).toBeVisible({ timeout: 500 });
+      await expect(note(page)).toHaveText(NOTE);
+      await expect(note(page)).toBeInViewport({ ratio: 1 });
 
       // Near the trigger: directly below or above it.
-      const h = (await hint(page).boundingBox())!;
+      const n = (await note(page).boundingBox())!;
       const t = (await button.boundingBox())!;
       const distance = Math.min(
-        Math.abs(h.y - (t.y + t.height)),
-        Math.abs(t.y - (h.y + h.height)),
+        Math.abs(n.y - (t.y + t.height)),
+        Math.abs(t.y - (n.y + n.height)),
       );
       expect(distance).toBeLessThanOrEqual(12);
 
       // Click closes it.
-      await hint(page).click();
-      await expect(hint(page)).toHaveCount(0);
+      await note(page).click();
+      await expect(note(page)).toHaveCount(0);
+
+      // A second click on "Open email app" shows it again.
+      await openEmailApp(page, where);
+      await expect(note(page)).toBeVisible({ timeout: 500 });
     });
   }
 
-  test("closes by itself after about 6 seconds", async ({ page }) => {
+  test("the mailto: link still opens", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      (window as unknown as { opened: string }).opened = "";
+      document.addEventListener("click", (e) => {
+        const a = (e.target as Element).closest("a[data-mailto]");
+        if (!a) return;
+        (window as unknown as { opened: string }).opened =
+          a.getAttribute("href") ?? "";
+        // Record that it was not cancelled, then stop the real app launch.
+        (window as unknown as { cancelled: boolean }).cancelled =
+          e.defaultPrevented;
+        e.preventDefault();
+      });
+    });
+    await openEmailApp(page, "hero");
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { opened: string }).opened,
+      ),
+    ).toBe(`mailto:${email}`);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { cancelled: boolean }).cancelled,
+      ),
+    ).toBe(false);
+  });
+
+  test("closes by itself after about 8 seconds", async ({ page }) => {
     test.setTimeout(30_000);
     await page.goto("/");
     await openEmailApp(page, "hero");
-    await expect(hint(page)).toBeVisible({ timeout: 3000 });
-    await page.waitForTimeout(4500);
-    await expect(hint(page)).toBeVisible();
-    await expect(hint(page)).toHaveCount(0, { timeout: 3000 });
-  });
-
-  test("is not shown when the window loses focus (an email app opened)", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await openEmailApp(page, "contact");
-    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-    await page.waitForTimeout(3000);
-    await expect(hint(page)).toHaveCount(0);
-  });
-
-  test("is not shown when the page is hidden (an email app opened)", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await openEmailApp(page, "hero");
-    await page.evaluate(() => {
-      Object.defineProperty(document, "visibilityState", {
-        configurable: true,
-        get: () => "hidden",
-      });
-      document.dispatchEvent(new Event("visibilitychange"));
-    });
-    await page.waitForTimeout(3000);
-    await expect(hint(page)).toHaveCount(0);
+    await expect(note(page)).toBeVisible();
+    await page.waitForTimeout(6500);
+    await expect(note(page)).toBeVisible();
+    await expect(note(page)).toHaveCount(0, { timeout: 3000 });
   });
 
   test("matches the site style and has no serious axe violations, in both themes", async ({
@@ -340,15 +351,23 @@ test.describe("No email app hint (BUG-003)", () => {
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       await page.goto("/");
       await openEmailApp(page, "contact");
-      await expect(hint(page)).toBeVisible({ timeout: 3000 });
-      const [bg, surface] = await hint(page).evaluate((el) => [
-        getComputedStyle(el).backgroundColor,
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--surface")
-          .trim(),
-      ]);
-      expect(surface).not.toBe("");
-      expect(bg).not.toBe("rgba(0, 0, 0, 0)");
+      await expect(note(page)).toBeVisible();
+      const [bg, surface, ink, color] = await note(page).evaluate((el) => {
+        const probe = document.createElement("div");
+        probe.style.cssText = "background: var(--surface); color: var(--ink)";
+        document.body.append(probe);
+        const p = getComputedStyle(probe);
+        const out = [
+          getComputedStyle(el).backgroundColor,
+          p.backgroundColor,
+          p.color,
+          getComputedStyle(el).color,
+        ];
+        probe.remove();
+        return out;
+      });
+      expect(bg).toBe(surface);
+      expect(color).toBe(ink);
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter(
         (v) => v.impact === "serious" || v.impact === "critical",

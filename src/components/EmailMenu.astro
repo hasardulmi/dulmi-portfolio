@@ -7,9 +7,10 @@
  * Without JS the trigger is an ordinary mailto: link and the menu stays hidden.
  * With JS the trigger becomes a menu button (aria-haspopup="menu").
  *
- * BUG-003: a site cannot check whether an email app is installed. After
- * "Open email app", if the window keeps focus for about 2 seconds (no blur or
- * visibilitychange), no app opened, so a hint points to the other options.
+ * BUG-003: a site cannot check whether an email app is installed, and on
+ * Windows the "choose an app" popup takes focus even when there is none, so a
+ * focus check does not work. Every "Open email app" click therefore opens the
+ * mailto: link and also shows a short note pointing to the other options.
  */
 import { profile } from "../data/profile";
 import Icon from "./Icon.astro";
@@ -26,7 +27,7 @@ const { id, variant } = Astro.props;
 const { email, gmail } = profile.contact;
 const menuId = `email-menu-${id}`;
 const noAppHint =
-  "No email app was found on your device. Use 'Open in Gmail' or 'Copy email address' instead.";
+  "No email app opened? Your device may not have an email app. Use 'Open in Gmail' or 'Copy email address' instead.";
 ---
 
 <span class:list={["email", `as-${variant}`]} data-email>
@@ -83,9 +84,8 @@ const noAppHint =
   type Instance = { close: (returnFocus: boolean) => void };
   const instances: Instance[] = [];
   const COPIED_MS = 2000;
-  /** No blur for this long after "Open email app" = no email app opened. */
-  const NO_APP_WAIT_MS = 2000;
-  const HINT_MS = 6000;
+  /** How long the "No email app opened?" note stays (BUG-003). */
+  const HINT_MS = 8000;
 
   async function copyText(text: string): Promise<boolean> {
     try {
@@ -120,7 +120,6 @@ const noAppHint =
     const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
     const hint = root.querySelector<HTMLElement>("[data-mail-hint]")!;
     let statusTimer: number | undefined;
-    let waitTimer: number | undefined;
     let hintTimer: number | undefined;
 
     // Escape ancestors with overflow: hidden or transforms (hero, cards).
@@ -170,7 +169,7 @@ const noAppHint =
 
     instances.push({ close });
 
-    // ----- "No email app" hint (BUG-003) -----
+    // ----- "No email app opened?" note (BUG-003) -----
 
     // Below the trigger if it fits, otherwise above; always inside the screen.
     const placeHint = () => {
@@ -207,27 +206,10 @@ const noAppHint =
       if (e.key === "Escape" && hint.textContent) hideHint();
     });
 
+    // The mailto: link still opens as usual; the note is shown every time.
     menu
       .querySelector<HTMLAnchorElement>("[data-mailto]")
-      ?.addEventListener("click", () => {
-        // The mailto: link still opens as usual; this only watches for focus.
-        hideHint();
-        clearTimeout(waitTimer);
-        let lost = false;
-        const onLost = () => {
-          lost = true;
-        };
-        const onVisibility = () => {
-          if (document.visibilityState === "hidden") lost = true;
-        };
-        addEventListener("blur", onLost);
-        document.addEventListener("visibilitychange", onVisibility);
-        waitTimer = window.setTimeout(() => {
-          removeEventListener("blur", onLost);
-          document.removeEventListener("visibilitychange", onVisibility);
-          if (!lost && document.visibilityState === "visible") showHint();
-        }, NO_APP_WAIT_MS);
-      });
+      ?.addEventListener("click", showHint);
 
     trigger.addEventListener("click", (e) => {
       e.preventDefault();
