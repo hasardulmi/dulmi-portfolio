@@ -48,9 +48,9 @@ The message appears in the corner of the screen.
 ![BUG-001](screenshots/BUG-001.png)
 
 **Fix and retest**
-Fixed in commit:
-Retest date:
-Retest result:
+Fixed in commit: 829e164  
+Retest date: 2026-11-29  
+Retest result: Pass. The "All 5 bugs found!" message now appears in the middle of the screen with confetti.
 
 ---
 
@@ -81,9 +81,9 @@ The badge says "Open to QA roles · available now".
 ![BUG-002](screenshots/BUG-002.png)
 
 **Fix and retest**
-Fixed in commit:
-Retest date:
-Retest result:
+Fixed in commit: 34b6a3e  
+Retest date: 2026-11-29  
+Retest result: Pass. The badge above the name now says "Open to work" with the green dot.
 
 ---
 
@@ -113,12 +113,12 @@ An error message is shown telling the user that no email app was found on the de
 Nothing happens and no error message is shown. The user does not know what went wrong.
 
 **Note**
-A website cannot directly check whether an email app is installed. The fix shows the message when the browser window keeps focus for about 2 seconds after the click, which means no email app opened.
+A website cannot directly check whether an email app is installed. The fix shows a short note for about 8 seconds every time "Open email app" is clicked, telling the user to use "Open in Gmail" or "Copy email address" if no email app opened.
 
 **Screenshot**
 ![BUG-003](screenshots/BUG-003.png)
 
 **Fix and retest**
-Fixed in commit:
-Retest date:
-Retest result:
+Fixed in commit: 81bc5dc  
+Retest date: 2026-11-29  
+Retest result: Pass. After clicking "Open email app", a note is shown telling the user to use "Open in Gmail" or "Copy email address" if no email app opened.
