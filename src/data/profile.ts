@@ -160,7 +160,7 @@ export const profile = {
       "Regression testing",
     ],
     intro:
-      "I make sure web apps work the way users expect, and that every user sees only what they should. At MobiOS Private Limited I tested two multi-role platforms end to end, from test cases to regression before release. I have just completed my final-year exams and I'm ready to start full time.",
+      "I make sure web apps work the way users expect, and that every user sees only what they should. At MobiOS Private Limited I tested two multi-role platforms end to end, from test cases to regression before release. I've completed my final-year exams and I'm available to start a full-time QA role immediately.",
     /** Decorative scene text (laptop + phone mock-up, aria-hidden). */
     mock: {
       eyebrow: "Junior QA Engineer",
