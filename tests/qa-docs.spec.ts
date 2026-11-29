@@ -25,10 +25,13 @@ test.describe("QA docs", () => {
     });
   }
 
-  test("test-cases.md has the summary and the retest columns", () => {
+  test("test-cases.md has the summary and the report columns", () => {
     const md = fs.readFileSync(path.join(DIR, "test-cases.md"), "utf8");
     expect(md).toContain("| Total | Pass | Fail | Not Executed |");
-    expect(md).toMatch(/\| Status \| Retest Result \| Retest Status \|/);
+    expect(md).toContain(
+      "| Test Case ID | Test Scenario | Test Case Description | Pre-requisite | Test Steps | Test Data | Expected Results | Actual Results | Status |\n",
+    );
+    expect(md).not.toContain("Retest");
     // Every table row has the same number of cells (escaped pipes ignored).
     const rows = md
       .split("\n")

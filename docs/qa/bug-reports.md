@@ -14,9 +14,9 @@
 
 | Bug ID | Title | Found in test | Severity | Priority | Status |
 |---|---|---|---|---|---|
-| [BUG-001](#bug-001) | "All 5 bugs found!" message shows in the corner instead of the middle of the screen | TC_161 | Medium | Medium | Open |
-| [BUG-002](#bug-002) | Hero badge says "Open to QA roles · available now" instead of "Open to work" | TC_013 | Low | Medium | Open |
-| [BUG-003](#bug-003) | No message is shown when "Open email app" is clicked on a device without an email app | TC_030 | Low | Medium | Open |
+| [BUG-001](#bug-001) | "All 5 bugs found!" message shows in the corner instead of the middle of the screen | TC_161 | Medium | Medium | Closed |
+| [BUG-002](#bug-002) | Hero badge says "Open to QA roles · available now" instead of "Open to work" | TC_013 | Low | Medium | Closed |
+| [BUG-003](#bug-003) | No message is shown when "Open email app" is clicked on a device without an email app | TC_030 | Low | Medium | Closed |
 
 ---
 
@@ -31,7 +31,7 @@
 | Environment | Chrome, Windows, 1280px, https://dulmi-portfolio.vercel.app |
 | Severity | Medium |
 | Priority | Medium |
-| Status | Open |
+| Status | Closed |
 
 **Steps to reproduce**
 1. Open the site and refresh the page (counter shows 0/5)
@@ -65,7 +65,7 @@ Retest result:
 | Environment | Chrome, Windows, 1280px, https://dulmi-portfolio.vercel.app |
 | Severity | Low |
 | Priority | Medium |
-| Status | Open |
+| Status | Closed |
 
 **Steps to reproduce**
 1. Open the site
@@ -99,7 +99,7 @@ Retest result:
 | Severity | Low |
 | Priority | Medium |
 | Type | Usability / enhancement |
-| Status | Open |
+| Status | Closed |
 
 **Steps to reproduce**
 1. Open the site
@@ -107,13 +107,13 @@ Retest result:
 3. Click "Open email app"
 
 **Expected result**
-Within about 2 seconds, a message appears: "No email app opened? Use 'Open in Gmail' or 'Copy email address' instead."
+An error message is shown telling the user that no email app was found on the device.
 
 **Actual result**
-Nothing happens and no message is shown. The user does not know what went wrong.
+Nothing happens and no error message is shown. The user does not know what went wrong.
 
 **Note**
-A website cannot detect whether an email app is installed. The fix shows the message when the browser window keeps focus for about 2 seconds after the click, which means no email app opened.
+A website cannot directly check whether an email app is installed. The fix shows the message when the browser window keeps focus for about 2 seconds after the click, which means no email app opened.
 
 **Screenshot**
 ![BUG-003](screenshots/BUG-003.png)

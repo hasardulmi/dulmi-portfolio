@@ -5,8 +5,8 @@
  *
  * No dependencies: an .xlsx file is a zip of XML files, read here with
  * node:zlib. Only the first worksheet is used. The header row is the first row
- * with a "Status" cell (a title row above it is skipped); every column in the
- * sheet is written to the Markdown table, in sheet order.
+ * with a "Status" cell (a title row above it is skipped). The Markdown table
+ * has the columns from Test Case ID up to and including Status, in sheet order.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -17,9 +17,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const XLSX_NAME = "Final_Test_case_report.xlsx";
 const SOURCE = join(root, "docs/qa", XLSX_NAME);
 const TARGET = join(root, "docs/qa/test-cases.md");
-
-/** Columns always shown, even before they are added to the sheet. */
-const REQUIRED_COLUMNS = ["Retest Result", "Retest Status"];
 
 // ---------- zip ----------
 
@@ -144,18 +141,11 @@ function toMarkdown(rows) {
   );
   if (headerAt < 0) throw new Error('No header row with a "Status" column');
   const headerRow = rows[headerAt];
-  const columns = headerRow.map((h) => h.trim());
-  // Drop trailing columns with no header.
-  while (columns.length && !columns[columns.length - 1]) columns.pop();
-  for (const name of REQUIRED_COLUMNS) {
-    if (!columns.some((c) => c.toLowerCase() === name.toLowerCase())) {
-      columns.push(name);
-    }
-  }
-
-  const find = (name) =>
-    columns.findIndex((c) => c.toLowerCase() === name.toLowerCase());
-  const statusCol = find("Status");
+  // Columns from the first one up to and including "Status".
+  const statusCol = headerRow.findIndex(
+    (h) => h.trim().toLowerCase() === "status",
+  );
+  const columns = headerRow.slice(0, statusCol + 1).map((h) => h.trim());
 
   // Data rows: skip rows where every cell is empty.
   const data = rows
