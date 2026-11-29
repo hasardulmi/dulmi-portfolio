@@ -384,15 +384,24 @@ test.describe("Experience, projects, process", () => {
       profile.caseStudy.testCases.map(() => "Pass"),
     );
     const links = cards.first().getByRole("link");
-    await expect(links).toHaveText(["Test cases", "Bug reports", "Code"]);
+    await expect(links).toHaveText([
+      "Test cases (opens in a new tab)",
+      "Bug reports (opens in a new tab)",
+      "Code (opens in a new tab)",
+    ]);
+    const repo = "https://github.com/hasardulmi/dulmi-portfolio";
     await expect(links.nth(0)).toHaveAttribute(
       "href",
-      /\/blob\/main\/docs\/qa\/test-cases\.md$/,
+      `${repo}/blob/main/docs/qa/test-cases.md`,
     );
     await expect(links.nth(1)).toHaveAttribute(
       "href",
-      /\/blob\/main\/docs\/qa\/bug-reports\.md$/,
+      `${repo}/blob/main/docs/qa/bug-reports.md`,
     );
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
     // The linked files exist in the repository.
     expect(fs.existsSync("docs/qa/test-cases.md")).toBe(true);
     expect(fs.existsSync("docs/qa/bug-reports.md")).toBe(true);

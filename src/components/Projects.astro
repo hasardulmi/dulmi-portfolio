@@ -118,9 +118,15 @@ const flow = illustrations.orderFlow.map((label, i) => ({
           </ul>
           <div class="plinks">
             {caseStudy.links.map((l) => (
-              <a class:list={["btn", { solid: l.primary }]} href={l.href}>
+              <a
+                class:list={["btn", { solid: l.primary }]}
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Icon name={l.icon} />
                 {l.label}
+                <span class="sr-only">{" (opens in a new tab)"}</span>
               </a>
             ))}
           </div>

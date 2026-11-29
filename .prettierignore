@@ -7,3 +7,6 @@ playwright-report/
 CLAUDE.md
 AGENTS.md
 design-reference.html
+
+# QA docs: bug-reports.md is hand-written, test-cases.md is generated (npm run qa:docs)
+docs/qa/
